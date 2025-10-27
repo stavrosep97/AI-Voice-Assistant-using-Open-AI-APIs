@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎙️ Voice Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .user-input {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        #recordBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #recordBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        #recordBtn.recording {
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .chat-container {
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: 20px;
+        }
+
+        .assistant-message {
+            background: white;
+            border: 2px solid #e0e0e0;
+            margin-right: 20px;
+        }
+
+        .message-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .user-message .message-header {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .assistant-message .message-header {
+            color: #667eea;
+        }
+
+        .message-content {
+            line-height: 1.5;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            #recordBtn {
+                padding: 15px 30px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ Voice Assistant</h1>
+        <p class="subtitle">Μιλήστε και ακούστε την απάντηση στη συσκευή σας!</p>
+
+        <div class="user-input">
+            <label for="username">Το όνομά σας:</label>
+            <input type="text" id="username" placeholder="π.χ. Γιώργος" autofocus>
+        </div>
+
+        <div class="controls">
+            <button id="recordBtn">🎤 Ηχογράφηση</button>
+        </div>
+
+        <div class="status" id="status">
+            Πατήστε το κουμπί για να ξεκινήσετε την ηχογράφηση
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px; color: #666;">Επεξεργασία...</p>
+        </div>
+
+        <div class="chat-container" id="chatMessages">
+            <!-- Τα μηνύματα θα εμφανίζονται εδώ -->
+        </div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let currentAudioElement = null;
+
+        
+        // RECORDING
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    sendVoiceToServer(audioBlob);
+                };
+
+                mediaRecorder.start();
+                
+                // UI changes
+                document.getElementById('recordBtn').textContent = '⏹️ Σταμάτημα';
+                document.getElementById('recordBtn').classList.add('recording');
+                document.getElementById('status').textContent = '🔴 Ηχογράφηση σε εξέλιξη...';
+                
+            } catch (error) {
+                console.error('Σφάλμα πρόσβασης στο μικρόφωνο:', error);
+                alert('Δεν μπορώ να αποκτήσω πρόσβαση στο μικρόφωνο! Βεβαιωθείτε ότι έχετε δώσει άδεια.');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                
+                // UI changes
+                document.getElementById('recordBtn').textContent = '🎤 Ηχογράφηση';
+                document.getElementById('recordBtn').classList.remove('recording');
+                document.getElementById('status').textContent = '⏳ Επεξεργασία της ερώτησής σας...';
+            }
+        }
+
+        function toggleRecording() {
+            if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+       
+        // SEND TO SERVER
+
+        async function sendVoiceToServer(audioBlob) {
+            const username = document.getElementById('username').value.trim() || 'Χρήστης';
+            
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'recording.webm');
+            formData.append('username', username);
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            
+            // Add temporary message
+            addMessageToChat('user', 'Επεξεργασία...', username);
+
+            try {
+                const response = await fetch('/processVoice', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+
+                if (data.success) {
+                    // Update user message
+                    updateLastUserMessage(data.transcription, username);
+                    
+                    // Add assistant response
+                    addMessageToChat('assistant', data.response, 'Assistant', data.audio);
+                    
+                    // Update status
+                    document.getElementById('status').textContent = '✅ Ολοκληρώθηκε! Μπορείτε να κάνετε νέα ερώτηση.';
+                    
+                    // Auto-play audio
+                    playAudioResponse(data.audio);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (error) {
+                console.error('Σφάλμα:', error);
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('status').textContent = '❌ Σφάλμα! Δοκιμάστε ξανά.';
+                addMessageToChat('system', '❌ Σφάλμα στην επεξεργασία: ' + error.message);
+            }
+        }
+
+      
+        // PLAY AUDIO
+
+        function playAudioResponse(base64Audio) {
+            // Stop any currently playing audio
+            if (currentAudioElement) {
+                currentAudioElement.pause();
+                currentAudioElement = null;
+            }
+
+            // Convert base64 to blob
+            const audioData = atob(base64Audio);
+            const arrayBuffer = new ArrayBuffer(audioData.length);
+            const view = new Uint8Array(arrayBuffer);
+            for (let i = 0; i < audioData.length; i++) {
+                view[i] = audioData.charCodeAt(i);
+            }
+            const audioBlob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+            const audioUrl = URL.createObjectURL(audioBlob);
+
+            // Create and play audio
+            currentAudioElement = new Audio(audioUrl);
+            currentAudioElement.play();
+
+            currentAudioElement.onended = () => {
+                URL.revokeObjectURL(audioUrl);
+                document.getElementById('status').textContent = '🎤 Έτοιμο για νέα ερώτηση!';
+            };
+        }
+
+        
+        // CHAT UI
+
+        function addMessageToChat(role, text, username = '', audioBase64 = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}-message`;
+            
+            let messageHTML = '';
+            
+            if (role === 'user') {
+                messageHTML = `
+                    <div class="message-header">${username}</div>
+                    <div class="message-content">${text}</div>
+                `;
+            } else if (role === 'assistant') {
+                messageHTML = `
+                    <div class="message-header">Assistant 🤖</div>
+                    <div class="message-content">${text}</div>
+                `;
+                
+                // Add audio player if audio exists
+                if (audioBase64) {
+                    const audioData = atob(audioBase64);
+                    const arrayBuffer = new ArrayBuffer(audioData.length);
+                    const view = new Uint8Array(arrayBuffer);
+                    for (let i = 0; i < audioData.length; i++) {
+                        view[i] = audioData.charCodeAt(i);
+                    }
+                    const audioBlob = new Blob([arrayBuffer], { type: 'audio/mpeg' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    
+                    messageHTML += `<audio controls src="${audioUrl}"></audio>`;
+                }
+            } else {
+                messageHTML = `<div class="message-content" style="text-align: center; color: #666;">${text}</div>`;
+            }
+            
+            messageDiv.innerHTML = messageHTML;
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function updateLastUserMessage(text, username) {
+            const messages = document.querySelectorAll('.user-message');
+            if (messages.length > 0) {
+                const lastMessage = messages[messages.length - 1];
+                lastMessage.innerHTML = `
+                    <div class="message-header">${username}</div>
+                    <div class="message-content">${text}</div>
+                `;
+            }
+        }
+
+       
+        // INITIALIZATION
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Record button
+            document.getElementById('recordBtn').addEventListener('click', toggleRecording);
+            
+            // Enter key on username
+            document.getElementById('username').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    document.getElementById('recordBtn').click();
+                }
+            });
+            
+            // Welcome message
+            addMessageToChat('system', '👋 Καλώς ήρθατε! Εισάγετε το όνομά σας και ξεκινήστε να μιλάτε!');
+        });
+    </script>
+</body>
+</html>
